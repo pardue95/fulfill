@@ -1,0 +1,24 @@
+{
+  "name": "fullfill",
+  "private": true,
+  "description": "FULLfill baby shower gift registry",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run build -w @fullfill/shared && concurrently -n api,web -c blue,green \"npm run dev -w @fullfill/api\" \"npm run dev -w @fullfill/web\"",
+    "build": "npm run build --workspaces",
+    "start": "npm run start -w @fullfill/api",
+    "typecheck": "npm run build -w @fullfill/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @fullfill/shared && npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

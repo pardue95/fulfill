@@ -1,0 +1,20 @@
+# Render Blueprint: Dashboard > New > Blueprint, then pick this repo.
+services:
+  - type: web
+    name: fullfill
+    runtime: node
+    plan: free
+    # NODE_ENV=production makes npm skip devDependencies, which hold the build tools.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    # Deploy main only after the GitHub Actions checks pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      # Your MongoDB Atlas connection string. Optional until the data layer lands.
+      - key: MONGODB_URI
+        sync: false
