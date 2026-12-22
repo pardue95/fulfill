@@ -15,6 +15,6 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
-      # Your MongoDB Atlas connection string. Optional until the data layer lands.
+      # Your MongoDB Atlas connection string. Required: the server won't start without it.
       - key: MONGODB_URI
         sync: false

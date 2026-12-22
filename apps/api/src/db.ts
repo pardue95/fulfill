@@ -16,6 +16,7 @@ export async function connectDatabase(uri: string | undefined): Promise<void> {
     return;
   }
   configured = true;
+  mongoose.set("strictQuery", true);
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
   console.log("Connected to MongoDB");
 }
@@ -27,4 +28,5 @@ export function databaseStatus(): HealthStatus["database"] {
 
 export async function disconnectDatabase(): Promise<void> {
   if (configured) await mongoose.disconnect();
+  configured = false;
 }

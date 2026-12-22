@@ -13,6 +13,13 @@ const schema = z
     if (env.NODE_ENV === "production" && !env.JWT_SECRET) {
       ctx.addIssue({ code: "custom", path: ["JWT_SECRET"], message: "JWT_SECRET is required in production" });
     }
+    if (env.NODE_ENV !== "test" && !env.MONGODB_URI) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["MONGODB_URI"],
+        message: "MONGODB_URI is required (see .env.example for a local example)",
+      });
+    }
   });
 
 export type Config = z.infer<typeof schema>;
@@ -27,3 +34,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
   }
   return result.data;
 }
+
+/** The secret that signs login cookies. Development and tests get a fixed throwaway one. */
+export const sessionSecret = (config: Config) =>
+  config.JWT_SECRET ?? "development-only-session-secret-not-for-production";

@@ -1,4 +1,5 @@
-// Types and constants shared by the API and the web app.
+// Types, constants and input rules shared by the API and the web app.
+export * from "./validation.js";
 
 export const APP_NAME = "FULLfill";
 
@@ -6,9 +7,17 @@ export const APP_NAME = "FULLfill";
 export interface HealthStatus {
   ok: boolean;
   version: string;
-  /** "not-configured" until MONGODB_URI is set. */
+  /** "not-configured" when MONGODB_URI is unset (allowed only in tests). */
   database: "connected" | "connecting" | "disconnected" | "not-configured";
 }
 
-export const BABY_GENDERS = ["Girl", "Boy", "N/A"] as const;
+export const ROLES = ["mother", "gifter"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const BABY_GENDERS = ["girl", "boy", "surprise"] as const;
 export type BabyGender = (typeof BABY_GENDERS)[number];
+
+export const LIMITS = {
+  giftsPerWishlist: 200,
+  wishlistsPerUser: 20,
+} as const;
