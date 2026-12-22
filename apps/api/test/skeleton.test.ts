@@ -1,7 +1,7 @@
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { loadConfig } from "./config.js";
-import { createApp } from "./app.js";
+import { loadConfig } from "../src/config.js";
+import { createApp } from "../src/app.js";
 
 describe("API skeleton", () => {
   let app: Awaited<ReturnType<typeof createApp>>;
@@ -34,14 +34,18 @@ describe("API skeleton", () => {
 
 describe("configuration", () => {
   it("refuses to start in production without JWT_SECRET", () => {
-    expect(() => loadConfig({ NODE_ENV: "production" })).toThrow(/JWT_SECRET is required/);
+    expect(() => loadConfig({ NODE_ENV: "production", MONGODB_URI: "mongodb://db" })).toThrow(/JWT_SECRET is required/);
   });
 
   it("rejects a database address that isn't MongoDB", () => {
-    expect(() => loadConfig({ MONGODB_URI: "https://example.com" })).toThrow(/MONGODB_URI/);
+    expect(() => loadConfig({ NODE_ENV: "test", MONGODB_URI: "https://example.com" })).toThrow(/MONGODB_URI/);
+  });
+
+  it("requires a database outside of tests", () => {
+    expect(() => loadConfig({ NODE_ENV: "development" })).toThrow(/MONGODB_URI is required/);
   });
 
   it("treats empty values as unset", () => {
-    expect(loadConfig({ MONGODB_URI: "", PORT: "" })).toMatchObject({ PORT: 3001 });
+    expect(loadConfig({ NODE_ENV: "test", MONGODB_URI: "", PORT: "" })).toMatchObject({ PORT: 3001 });
   });
 });
