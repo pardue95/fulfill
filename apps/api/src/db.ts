@@ -17,7 +17,17 @@ export async function connectDatabase(uri: string | undefined): Promise<void> {
   }
   configured = true;
   mongoose.set("strictQuery", true);
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
+  try {
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
+  } catch (err) {
+    // Say what's wrong in plain words instead of a driver stack trace.
+    const where = new URL(uri).host || "the address in MONGODB_URI";
+    throw new Error(
+      `Couldn't connect to MongoDB at ${where}. Check that the database is running and that ` +
+        `MONGODB_URI in .env is right. (${err instanceof Error ? err.message : String(err)})`,
+      { cause: err },
+    );
+  }
   console.log("Connected to MongoDB");
 }
 

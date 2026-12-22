@@ -2,8 +2,14 @@ import { loadConfig } from "./config.js";
 import { connectDatabase, disconnectDatabase } from "./db.js";
 import { createApp } from "./app.js";
 
-const config = loadConfig();
-await connectDatabase(config.MONGODB_URI);
+let config;
+try {
+  config = loadConfig();
+  await connectDatabase(config.MONGODB_URI);
+} catch (err) {
+  console.error(`\nFULLfill API couldn't start:\n${err instanceof Error ? err.message : String(err)}\n`);
+  process.exit(1);
+}
 const { app, apollo } = await createApp(config);
 
 const server = app.listen(config.PORT, () => {
